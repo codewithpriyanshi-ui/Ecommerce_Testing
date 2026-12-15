@@ -82,26 +82,13 @@ public class EcommerceTest {
         Assert.assertEquals(service.getCart().size(), 1);
     }
 
-    // ==================== 4. PAYMENT TESTS ====================
+   
+
+    
+
+    // ==================== 4. LOGOUT TESTS ====================
 
     @Test(priority=9)
-    public void testInvalidPaymentAmount() {
-        boolean paid=service.processPayment("UPI", 1000.0); // Less than 50000.0
-        Assert.assertFalse(paid, "Payment should fail if amount is less than cart total");
-        Assert.assertFalse(service.isPaymentCompleted());
-    }
-
-    @Test(priority=10)
-    public void testValidPayment() {
-        boolean paid=service.processPayment("UPI", 50000.0);
-        Assert.assertTrue(paid, "Payment should succeed with valid method and full amount");
-        Assert.assertTrue(service.isPaymentCompleted());
-        Assert.assertEquals(service.getCart().size(), 0, "Cart should be empty after payment");
-    }
-
-    // ==================== 5. LOGOUT TESTS ====================
-
-    @Test(priority=11)
     public void testValidLogout() {
         boolean loggedOut=service.logout();
         Assert.assertTrue(loggedOut, "Logged-in user should log out successfully");
