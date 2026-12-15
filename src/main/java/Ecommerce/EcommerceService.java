@@ -5,7 +5,6 @@ import java.util.List;
 
 public class EcommerceService {
 
-    // Encapsulated private fields
     private String registeredEmail;
     private String registeredPassword;
     private String userName;
@@ -25,8 +24,6 @@ public class EcommerceService {
         availableProducts.add("Smartphone");
         availableProducts.add("Headphones");
     }
-
-    // ==================== GETTERS & SETTERS ====================
 
     public String getRegisteredEmail() {
         return registeredEmail;
@@ -62,8 +59,6 @@ public class EcommerceService {
         return paymentCompleted;
     }
 
-    // ==================== 1. REGISTRATION MODULE ====================
-
     public boolean registerUser(String name, String email, String password) {
         if (name == null || name.isEmpty() || email == null || !email.contains("@") || password == null || password.length() < 4) {
             return false;
@@ -77,8 +72,6 @@ public class EcommerceService {
         return true;
     }
 
-    // ==================== 2. LOGIN MODULE ====================
-
     public boolean login(String email, String password) {
         if (email != null && password != null &&
             email.equalsIgnoreCase(this.registeredEmail) &&
@@ -89,8 +82,6 @@ public class EcommerceService {
         this.loggedIn=false;
         return false;
     }
-
-    // ==================== 3. PRODUCTS MODULE ====================
 
     public String searchProduct(String productName) {
         if (productName == null) {
@@ -111,19 +102,14 @@ public class EcommerceService {
         String found=searchProduct(productName);
         if (found != null) {
             cart.add(found);
-            cartTotal+=50000.0; // Default price added to total
+            cartTotal+=50000.0;
             return true;
         }
         return false;
     }
 
-    // ==================== 4. PAYMENT MODULE ====================
-
     public boolean processPayment(String paymentMethod, double amount) {
-        if (!isLoggedIn() || cart.isEmpty()) {
-            return false;
-        }
-        if (paymentMethod == null || paymentMethod.isEmpty()) {
+        if (!isLoggedIn() || cart.isEmpty() || paymentMethod == null || paymentMethod.isEmpty()) {
             return false;
         }
         if (amount >= this.cartTotal) {
@@ -134,8 +120,6 @@ public class EcommerceService {
         }
         return false;
     }
-
-    // ==================== 5. LOGOUT MODULE ====================
 
     public boolean logout() {
         if (this.loggedIn) {

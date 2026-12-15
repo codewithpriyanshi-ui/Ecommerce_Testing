@@ -10,11 +10,24 @@ import org.testng.annotations.Test;
 public class EcommerceTest {
 
     private EcommerceService service;
+    private User validUser;
+    private User duplicateUser;
+    private User invalidUser;
+    private Product validProduct;
+    private Product unavailableProduct;
 
     @BeforeClass
     public void setUpService() {
         service=new EcommerceService();
-        System.out.println("=== E-Commerce Service Initialized ===");
+
+        validUser=new User("Priyanshi", "priyanshi@shop.com", "pass123");
+        duplicateUser=new User("Priyanshi", "priyanshi@shop.com", "pass123");
+        invalidUser=new User("User", "invalid-email", "pass123");
+
+        validProduct=new Product("Laptop", 50000.0);
+        unavailableProduct=new Product("Refrigerator", 30000.0);
+
+        System.out.println("=== E-Commerce Service & POJO Test Data Initialized ===");
     }
 
     @BeforeMethod
@@ -26,21 +39,21 @@ public class EcommerceTest {
 
     @Test(priority=1)
     public void testValidRegistration() {
-        boolean isRegistered=service.registerUser("Priyanshi", "priyanshi@shop.com", "pass123");
+        boolean isRegistered=service.registerUser(validUser.getName(), validUser.getEmail(), validUser.getPassword());
         Assert.assertTrue(isRegistered, "Valid user registration should succeed");
-        Assert.assertEquals(service.getUserName(), "Priyanshi");
-        Assert.assertEquals(service.getRegisteredEmail(), "priyanshi@shop.com");
+        Assert.assertEquals(service.getUserName(), validUser.getName());
+        Assert.assertEquals(service.getRegisteredEmail(), validUser.getEmail());
     }
 
     @Test(priority=2)
     public void testDuplicateRegistration() {
-        boolean isRegisteredAgain=service.registerUser("Priyanshi", "priyanshi@shop.com", "pass123");
+        boolean isRegisteredAgain=service.registerUser(duplicateUser.getName(), duplicateUser.getEmail(), duplicateUser.getPassword());
         Assert.assertFalse(isRegisteredAgain, "Duplicate email registration should fail");
     }
 
     @Test(priority=3)
     public void testInvalidRegistrationEmail() {
-        boolean isRegistered=service.registerUser("User", "invalid-email", "pass123");
+        boolean isRegistered=service.registerUser(invalidUser.getName(), invalidUser.getEmail(), invalidUser.getPassword());
         Assert.assertFalse(isRegistered, "Registration without '@' in email should fail");
     }
 
@@ -48,14 +61,14 @@ public class EcommerceTest {
 
     @Test(priority=4)
     public void testInvalidLogin() {
-        boolean status=service.login("priyanshi@shop.com", "wrongpass");
+        boolean status=service.login(validUser.getEmail(), "wrongpass");
         Assert.assertFalse(status, "Login with wrong password must fail");
         Assert.assertFalse(service.isLoggedIn());
     }
 
     @Test(priority=5)
     public void testValidLogin() {
-        boolean status=service.login("priyanshi@shop.com", "pass123");
+        boolean status=service.login(validUser.getEmail(), validUser.getPassword());
         Assert.assertTrue(status, "Login with valid credentials must succeed");
         Assert.assertTrue(service.isLoggedIn());
     }
@@ -64,27 +77,23 @@ public class EcommerceTest {
 
     @Test(priority=6)
     public void testSearchExistingProduct() {
-        String product=service.searchProduct("Laptop");
+        String product=service.searchProduct(validProduct.getProductName());
         Assert.assertNotNull(product, "Laptop should be found in store");
-        Assert.assertEquals(product, "Laptop");
+        Assert.assertEquals(product, validProduct.getProductName());
     }
 
     @Test(priority=7)
     public void testSearchUnavailableProduct() {
-        String product=service.searchProduct("Refrigerator");
+        String product=service.searchProduct(unavailableProduct.getProductName());
         Assert.assertNull(product, "Unavailable product should return null");
     }
 
     @Test(priority=8)
     public void testAddProductToCart() {
-        boolean added=service.addToCart("Laptop");
+        boolean added=service.addToCart(validProduct.getProductName());
         Assert.assertTrue(added, "Logged-in user should be able to add Laptop to cart");
         Assert.assertEquals(service.getCart().size(), 1);
     }
-
-   
-
-    
 
     // ==================== 4. LOGOUT TESTS ====================
 
